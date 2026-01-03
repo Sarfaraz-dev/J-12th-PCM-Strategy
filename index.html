@@ -13,27 +13,14 @@
         .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; font-weight: 600; }
         .tab-inactive { color: #6b7280; }
         .glass-panel { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
-        /* Custom Scrollbar for Accordions */
         .custom-scroll::-webkit-scrollbar { width: 6px; }
         .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     </style>
-    <!-- Chosen Palette: Warm Neutrals with Corporate Blue/Green Accents for Trust & Progress -->
+    <!-- Chosen Palette: Warm Neutrals with Corporate Blue/Green Accents -->
     <!-- Application Structure Plan: 
-         1. Header: Countdown timer to Feb 5th to create urgency, Global Progress Bar for motivation.
-         2. Navigation: Tab-based system for subjects (Physics, Chem, Math, Eng, CS) to keep interface clean.
-         3. Dynamic Content Area:
-            - Blueprint Viz: Bar chart showing chapter weightage (What to study).
-            - "The Safe Zone": A dedicated section for the specific passing chapters the user asked about (Matrices, LPP, etc.).
-            - Chapter Drill-down: Accordion list of specific 10-year analysis questions/topics with checkboxes.
-         4. Footer: Daily Schedule/Tips in Hinglish.
-         This structure helps the user focus on one subject at a time without getting overwhelmed.
-    -->
-    <!-- Visualization & Content Choices:
-         - Charts: Bar charts for Marks Distribution. Goal: Inform/Prioritize. Interaction: None needed, just visual weight.
-         - Checkboxes: Local storage persistence. Goal: Motivation/Tracking.
-         - Accordions: To hide massive question lists and keep the UI clean.
-         - Text: English for technical content, Hinglish for strategy/tips as requested.
+         Updated Header logic to track specific exam dates per subject.
+         The rest of the structure (Tabs -> Blueprint -> Safe Zone -> Accordions) remains for consistency.
     -->
     <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
 </head>
@@ -45,16 +32,22 @@
             <div class="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
                 <div>
                     <h1 class="text-2xl font-bold text-slate-800">JAC Board 2026 <span class="text-blue-600">PCM Planner</span></h1>
-                    <p class="text-sm text-slate-500">Target: 70% | Exam Starts: Feb 5, 2026</p>
+                    <p class="text-sm text-slate-500">Target: 70% | <span id="current-exam-label">Next Exam: Math</span></p>
                 </div>
-                <div class="flex items-center space-x-6">
-                    <div class="text-center">
-                        <span id="days-left" class="text-3xl font-bold text-red-500">30</span>
-                        <p class="text-xs uppercase tracking-wide text-slate-400">Days Left</p>
+                <div class="flex items-center space-x-8">
+                    <!-- Dynamic Countdown Section -->
+                    <div class="text-center bg-red-50 px-4 py-2 rounded-lg border border-red-100">
+                        <span id="days-left" class="text-3xl font-bold text-red-600">--</span>
+                        <div class="flex flex-col">
+                            <span class="text-[10px] uppercase tracking-wide text-red-400 font-semibold">Days To Go</span>
+                            <span id="exam-date-display" class="text-xs text-slate-600 font-medium">--</span>
+                        </div>
                     </div>
-                    <div class="w-48">
+                    
+                    <!-- Progress Bar Section -->
+                    <div class="w-40 hidden sm:block">
                         <div class="flex justify-between text-xs mb-1">
-                            <span>Syllabus Covered</span>
+                            <span>Syllabus</span>
                             <span id="progress-text">0%</span>
                         </div>
                         <div class="w-full bg-slate-200 rounded-full h-2.5">
@@ -82,9 +75,8 @@
         <div id="intro-block" class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-8 rounded-r shadow-sm">
             <h2 class="text-lg font-semibold text-blue-800 mb-1">Strategy for Last 1 Month 🚀</h2>
             <p class="text-slate-700 text-sm">
-                Bhai, panic mat karo. 1 month bohot hai agar smart study karein toh. Maine niche har subject ka <span class="font-bold">Important Questions</span> aur <span class="font-bold">High Weightage Chapters</span> nikaal diya hai based on last 10 years analysis. 
-                <br><br>
-                <strong>Focus Rule:</strong> Pehle "Green Zone" (Easy & High Scoring) complete karo, phir baaki topics touch karna. Tumhara 70% ka target easily achieve ho jayega.
+                Bhai, panic mat karo. Har subject ka countdown upar set kar diya hai. Ab bas 
+                <span class="font-bold">Green Zone</span> pe focus karo aur checkboxes tick karte jao.
             </p>
         </div>
 
@@ -108,7 +100,7 @@
                         <span class="text-2xl mr-2">🛡️</span> Safe Zone (Passing Package)
                     </h3>
                     <p class="text-sm text-green-700 mb-4">
-                        Agar time kam hai, toh pehle bas ye chapters pakka kar lo. Ye tumhe fail hone se bacha lenge aur 50-60% tak le jayenge.
+                        Pehle ye chapters pakka kar lo. Ye 'Do or Die' topics hain jo pass karwa denge.
                     </p>
                     <ul id="safe-zone-list" class="space-y-2 text-sm text-slate-700">
                         <!-- Injected by JS -->
@@ -137,20 +129,20 @@
     <footer class="bg-slate-800 text-slate-300 py-8 mt-auto">
         <div class="max-w-7xl mx-auto px-4 text-center">
             <p class="mb-2">Made for JAC Board Class 12 Aspirants</p>
-            <p class="text-xs text-slate-500">Analyze • Plan • Execute</p>
+            <p class="text-xs text-slate-500">Smart Study • High Score</p>
         </div>
     </footer>
 
     <!-- JavaScript Logic -->
     <script>
         // --- DATA STORE ---
-        // This object holds all the analyzed data for the 5 subjects.
-        // It simulates the result of analyzing 10 years of papers.
+        // Added 'examDate' to each subject as requested
         
         const studyData = {
             math: {
                 id: 'math',
                 name: 'Mathematics',
+                examDate: '2026-02-05',
                 color: 'blue',
                 safeZone: [
                     "Matrices & Determinants (10-12 Marks) - Easy calculation.",
@@ -232,6 +224,7 @@
             physics: {
                 id: 'physics',
                 name: 'Physics',
+                examDate: '2026-02-07',
                 color: 'purple',
                 safeZone: [
                     "Modern Physics (Atoms, Nuclei, Dual Nature) - Approx 20 marks, very theoretical.",
@@ -316,6 +309,7 @@
             chemistry: {
                 id: 'chemistry',
                 name: 'Chemistry',
+                examDate: '2026-02-13',
                 color: 'teal',
                 safeZone: [
                     "Biomolecules - Vitamins, Carbohydrates (Ratne wala chapter).",
@@ -397,6 +391,7 @@
             english: {
                 id: 'english',
                 name: 'English Core',
+                examDate: '2026-02-20',
                 color: 'orange',
                 safeZone: [
                     "Writing Section formats (Notice, Report, Letter) - Format ke marks hote hain.",
@@ -448,7 +443,8 @@
             },
             cs: {
                 id: 'cs',
-                name: 'Computer Science',
+                name: 'Comp. Science',
+                examDate: '2026-02-17',
                 color: 'indigo',
                 safeZone: [
                     "SQL Commands (Select, Update, Alter) - High scoring.",
@@ -519,21 +515,44 @@
         const chaptersContainer = document.getElementById('chapters-container');
         const globalProgress = document.getElementById('global-progress');
         const progressText = document.getElementById('progress-text');
+        
+        // New DOM elements for Countdown
         const daysLeftEl = document.getElementById('days-left');
+        const currentExamLabel = document.getElementById('current-exam-label');
+        const examDateDisplay = document.getElementById('exam-date-display');
 
         // --- INITIALIZATION ---
 
         function init() {
             renderTabs();
-            loadSubjectData(currentSubject);
+            // Load Math initially
+            switchTab('math');
             calculateGlobalProgress();
+        }
+
+        // --- COUNTDOWN LOGIC ---
+        function updateCountdown(dateString) {
+            const examDate = new Date(dateString);
+            const today = new Date(); // Uses user's system time
             
-            // Set countdown
-            const examDate = new Date('2026-02-05');
-            const today = new Date();
-            const diffTime = Math.abs(examDate - today);
+            // Set time to midnight for accurate day calculation
+            today.setHours(0, 0, 0, 0);
+            examDate.setHours(0, 0, 0, 0);
+
+            const diffTime = examDate - today;
             const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-            daysLeftEl.innerText = diffDays > 0 ? diffDays : 0;
+            
+            if (diffDays < 0) {
+                daysLeftEl.innerText = "DONE";
+                daysLeftEl.className = "text-3xl font-bold text-slate-400";
+            } else {
+                daysLeftEl.innerText = diffDays;
+                daysLeftEl.className = diffDays < 10 ? "text-3xl font-bold text-red-600" : "text-3xl font-bold text-blue-600";
+            }
+
+            // Format Date for display (e.g., 05 Feb 2026)
+            const options = { day: 'numeric', month: 'short', year: 'numeric' };
+            examDateDisplay.innerText = examDate.toLocaleDateString('en-GB', options);
         }
 
         // --- RENDER FUNCTIONS ---
@@ -557,6 +576,10 @@
 
         function loadSubjectData(subjectId) {
             const data = studyData[subjectId];
+            
+            // Update Header Info
+            currentExamLabel.innerText = `Next Exam: ${data.name}`;
+            updateCountdown(data.examDate);
             
             // Update Safe Zone
             safeZoneList.innerHTML = data.safeZone.map(item => `<li class="flex items-start"><span class="mr-2 text-green-500">✓</span><span>${item}</span></li>`).join('');
@@ -701,9 +724,6 @@
         }
 
         function calculateGlobalProgress() {
-            // Count total topics vs checked topics in the DOM (current subject) or theoretically all
-            // For simplicity, we scan all possible keys in our data object
-            
             let totalTopics = 0;
             let checkedTopics = 0;
 
